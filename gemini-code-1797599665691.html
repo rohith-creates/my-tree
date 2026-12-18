@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tree Notes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1622; color: #f4f7fb; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    .app { width: min(680px, 92vw); display: grid; gap: 16px; }
+    .tree { position: relative; height: 340px; border-radius: 16px; background: radial-gradient(circle at top, #17324a, #09111a); overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+    .canopy { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); width: 0; height: 0; border-left: 130px solid transparent; border-right: 130px solid transparent; border-bottom: 250px solid #1b5e3a; filter: drop-shadow(0 12px 24px rgba(0,0,0,.45)); }
+    .ornament { position: absolute; width: 28px; height: 28px; border-radius: 999px; border: 2px solid #fff3; cursor: pointer; transform: translate(-50%, -50%); }
+    form { display: flex; flex-wrap: wrap; gap: 8px; }
+    input, select, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #ffffff24; background: #132333; color: #fff; }
+    button { background: #2e8b57; border: none; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="tree" id="tree"><div class="canopy"></div></div>
+    <form id="noteForm">
+      <input id="sender" placeholder="Your name (or leave blank)" required />
+      <select id="color">
+        <option value="#e63946">Red bauble</option>
+        <option value="#f4a261">Gold bauble</option>
+        <option value="#4cc9f0">Ice blue</option>
+      </select>
+      <input id="msg" placeholder="Write a note..." style="flex:1;min-width:180px" required />
+      <button type="submit">Hang note</button>
+    </form>
+    <p id="status" style="opacity:.8;margin:0"></p>
+  </div>
+  <script>
+    const UNLOCK_ISO = "2026-12-25T00:00:00Z";
+    const tree = document.getElementById("tree");
+    const notes = JSON.parse(localStorage.getItem("tree_notes") || "[]");
+
+    function render() {
+      tree.querySelectorAll(".ornament").forEach(el => el.remove());
+      notes.forEach((n, i) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "ornament";
+        el.style.background = n.color;
+        el.style.left = `${n.x}%`;
+        el.style.top = `${n.y}%`;
+        el.title = `Ornament #${i + 1}`;
+        el.onclick = () => {
+          const unlocked = Date.now() >= Date.parse(UNLOCK_ISO);
+          document.getElementById("status").textContent = unlocked
+            ? `${n.sender}: ${n.msg}`
+            : `Sealed until Dec 25 — hung by ${n.sender}.`;
+        };
+        tree.appendChild(el);
+      });
+    }
+
+    document.getElementById("noteForm").onsubmit = (e) => {
+      e.preventDefault();
+      const y = 26 + Math.random() * 54;
+      const spread = ((y - 20) / 80) * 34;
+      const x = 50 + (Math.random() * 2 - 1) * spread;
+      notes.push({
+        sender: sender.value.trim() || "Anonymous",
+        color: color.value,
+        msg: msg.value.trim(),
+        x, y
+      });
+      localStorage.setItem("tree_notes", JSON.stringify(notes));
+      msg.value = "";
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>
