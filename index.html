@@ -1,482 +1,52 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Wish Tree</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-top: #07111e;
-      --bg-mid: #0e2238;
-      --bg-bot: #091522;
-      --glass: rgba(255, 255, 255, 0.06);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --text: #f4f7fb;
-      --muted: rgba(244, 247, 251, 0.65);
-      --gold: #f7c96e;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rohith's Wish Tree — 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="scene"></div>
+    <div class="sky-tint"></div>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "Inter", system-ui, sans-serif;
-      color: var(--text);
-      min-height: 100vh;
-      background: radial-gradient(circle at 50% 0%, #193b5c 0%, var(--bg-mid) 38%, var(--bg-bot) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 28px 16px 48px;
-      overflow-x: hidden;
-    }
-
-    canvas#snow {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .app {
-      position: relative;
-      z-index: 1;
-      width: min(760px, 100%);
-      display: grid;
-      gap: 20px;
-    }
-
-    header {
-      text-align: center;
-      display: grid;
-      gap: 6px;
-    }
-
-    h1 {
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: clamp(2.1rem, 5vw, 3.2rem);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .subtitle {
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .stage {
-      position: relative;
-      height: 490px;
-      border-radius: 26px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.12);
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-    }
-
-    .ground {
-      position: absolute;
-      bottom: -36px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 130%;
-      height: 110px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(235, 245, 255, 0.22), rgba(235, 245, 255, 0.04) 70%);
-      filter: blur(4px);
-    }
-
-    .tree-wrap {
-      position: relative;
-      width: 340px;
-      height: 430px;
-      margin-top: 12px;
-    }
-
-    .star {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      transform: translateX(-50%);
-      width: 38px;
-      height: 38px;
-      z-index: 4;
-      filter: drop-shadow(0 0 16px rgba(247, 201, 110, 0.9));
-      animation: pulseStar 2.8s ease-in-out infinite;
-    }
-
-    @keyframes pulseStar {
-      0%, 100% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 14px rgba(247, 201, 110, 0.8)); }
-      50% { transform: translateX(-50%) scale(1.1); filter: drop-shadow(0 0 24px rgba(247, 201, 110, 1)); }
-    }
-
-    .tree-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.5));
-    }
-
-    .light {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      transform: translate(-50%, -50%);
-      animation: twinkle 2.2s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-
-    @keyframes twinkle {
-      0% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.8); }
-      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
-    }
-
-    .ornament {
-      position: absolute;
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
-      cursor: pointer;
-      transform: translate(-50%, -50%);
-      box-shadow: inset -4px -5px 8px rgba(0,0,0,0.35), inset 4px 4px 8px rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.4);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-      z-index: 3;
-    }
-
-    .ornament::before {
-      content: "";
-      position: absolute;
-      top: -6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 8px;
-      height: 6px;
-      border-radius: 2px;
-      background: #d8c29d;
-    }
-
-    .ornament:hover {
-      transform: translate(-50%, -50%) scale(1.22);
-      box-shadow: inset -3px -4px 6px rgba(0,0,0,0.3), inset 4px 4px 8px rgba(255,255,255,0.5), 0 0 18px rgba(255,255,255,0.45);
-      z-index: 5;
-    }
-
-    @keyframes popIn {
-      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    }
-
-    .badge {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      color: var(--text);
-      background: rgba(8, 20, 34, 0.6);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(10px);
-    }
-
-    form.composer {
-      display: grid;
-      grid-template-columns: 1fr 150px;
-      gap: 10px;
-      padding: 16px;
-      border-radius: 20px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    form.composer input,
-    form.composer select,
-    form.composer button {
-      font: inherit;
-      font-size: 0.92rem;
-      color: var(--text);
-      border-radius: 12px;
-      padding: 11px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(9, 21, 34, 0.75);
-      outline: none;
-    }
-
-    form.composer input:focus,
-    form.composer select:focus {
-      border-color: rgba(130, 196, 255, 0.65);
-    }
-
-    .msg-row {
-      grid-column: 1 / -1;
-      display: flex;
-      gap: 10px;
-    }
-
-    .msg-row input {
-      flex: 1;
-    }
-
-    button.hang-btn {
-      background: linear-gradient(135deg, #2d8a5a, #1d6442);
-      border: none;
-      font-weight: 600;
-      padding: 11px 20px;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease;
-      white-space: nowrap;
-    }
-
-    button.hang-btn:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 10, 18, 0.65);
-      backdrop-filter: blur(8px);
-      display: none;
-      place-items: center;
-      z-index: 20;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: grid; }
-
-    .modal {
-      width: min(400px, 100%);
-      padding: 24px;
-      border-radius: 22px;
-      background: rgba(14, 30, 48, 0.92);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-      display: grid;
-      gap: 12px;
-      text-align: center;
-    }
-
-    .modal h2 {
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: 1.7rem;
-      font-weight: 400;
-    }
-
-    .modal p {
-      font-size: 0.95rem;
-      line-height: 1.5;
-      color: var(--muted);
-    }
-
-    .modal button {
-      justify-self: center;
-      margin-top: 6px;
-      padding: 9px 22px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    @media (max-width: 560px) {
-      form.composer { grid-template-columns: 1fr; }
-      .msg-row { flex-direction: column; }
-    }
-  </style>
-</head>
-<body>
-  <canvas id="snow"></canvas>
-
-  <main class="app">
-    <header>
-      <h1>Rohith's Wish Tree</h1>
-      <p class="subtitle">Pick an ornament, write a note, and hang it on the tree. Sealed notes unlock on Dec 25.</p>
+    <header class="hud-top">
+      <div class="brand">
+        <span class="eyebrow">Dec 25 Vault</span>
+        <h1>Rohith&rsquo;s Wish Tree</h1>
+      </div>
+      <div class="hud-actions">
+        <div class="pill" id="countPill">0 ornaments</div>
+        <button class="pill share-btn" id="shareBtn" type="button">Copy link</button>
+      </div>
     </header>
 
-    <section class="stage">
-      <div class="badge" id="countBadge">0 ornaments</div>
-      <div class="ground"></div>
+    <div class="hint" id="hint">Drag to orbit &bull; Scroll to zoom &bull; Click an ornament to inspect</div>
 
-      <div class="tree-wrap" id="tree">
-        <svg class="star" viewBox="0 0 24 24" fill="#f7c96e">
-          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"/>
-        </svg>
-
-        <svg class="tree-svg" viewBox="0 0 340 430" fill="none">
-          <rect x="148" y="346" width="44" height="62" rx="6" fill="#4b2f21"/>
-          <polygon points="170,22 102,132 238,132" fill="url(#g1)"/>
-          <polygon points="170,84 74,226 266,226" fill="url(#g2)"/>
-          <polygon points="170,154 44,352 296,352" fill="url(#g3)"/>
-          <defs>
-            <linearGradient id="g1" x1="170" y1="22" x2="170" y2="132" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#2c7a52"/><stop offset="1" stop-color="#174d33"/>
-            </linearGradient>
-            <linearGradient id="g2" x1="170" y1="84" x2="170" y2="226" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#246e48"/><stop offset="1" stop-color="#13422c"/>
-            </linearGradient>
-            <linearGradient id="g3" x1="170" y1="154" x2="170" y2="352" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#1f613f"/><stop offset="1" stop-color="#0f3624"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-    </section>
-
-    <form class="composer" id="noteForm">
-      <input id="sender" placeholder="Your name (or leave blank)" />
-      <select id="color">
-        <option value="#e63946">Crimson bauble</option>
-        <option value="#f4c45c">Gold bauble</option>
-        <option value="#58b9f5">Sky bauble</option>
-        <option value="#c996f9">Lavender bauble</option>
-        <option value="#f28fb1">Rose bauble</option>
+    <form class="dock" id="noteForm">
+      <input id="sender" placeholder="Your name (or blank)" maxlength="32" />
+      <select id="color" aria-label="Ornament color">
+        <option value="#d93848">Crimson</option>
+        <option value="#f3c65f">Gold</option>
+        <option value="#58b9f5">Sky</option>
+        <option value="#c494f7">Lavender</option>
+        <option value="#f08ab0">Rose</option>
       </select>
-      <div class="msg-row">
-        <input id="msg" placeholder="Write a holiday note..." required />
-        <button class="hang-btn" type="submit">Hang note</button>
-      </div>
+      <input id="msg" placeholder="Write a note for the tree..." maxlength="240" required />
+      <button type="submit" class="hang-btn">Hang</button>
     </form>
-  </main>
 
-  <div class="modal-backdrop" id="modal">
-    <div class="modal">
-      <h2 id="modalTitle">Note</h2>
-      <p id="modalBody"></p>
-      <button type="button" id="closeModal">Close</button>
+    <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="modal-tag" id="modalTag">Sealed</div>
+        <h2 id="modalTitle">Ornament</h2>
+        <p id="modalBody"></p>
+        <button type="button" id="closeModal">Close</button>
+      </div>
     </div>
-  </div>
 
-  <script>
-    const UNLOCK_ISO = "2026-12-25T00:00:00Z";
-    const tree = document.getElementById("tree");
-    const countBadge = document.getElementById("countBadge");
-    const modal = document.getElementById("modal");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalBody = document.getElementById("modalBody");
-    const notes = JSON.parse(localStorage.getItem("tree_notes_v2") || "[]");
-
-    // Twinkling fairy lights
-    const lightCoords = [
-      [46, 22], [55, 27], [40, 35], [52, 39], [61, 44],
-      [35, 51], [48, 55], [64, 58], [29, 68], [44, 71],
-      [58, 72], [72, 74], [38, 78], [52, 79], [66, 77]
-    ];
-    const lightColors = ["#ffe89e", "#ffd1a9", "#bfe6ff"];
-    lightCoords.forEach(([x, y], i) => {
-      const dot = document.createElement("span");
-      dot.className = "light";
-      dot.style.left = `${x}%`;
-      dot.style.top = `${y}%`;
-      const c = lightColors[i % lightColors.length];
-      dot.style.background = c;
-      dot.style.boxShadow = `0 0 10px ${c}`;
-      dot.style.animationDelay = `${(i * 0.23).toFixed(2)}s`;
-      tree.appendChild(dot);
-    });
-
-    function openModal(title, body) {
-      modalTitle.textContent = title;
-      modalBody.textContent = body;
-      modal.classList.add("open");
-    }
-
-    document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
-    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
-
-    function render() {
-      tree.querySelectorAll(".ornament").forEach(el => el.remove());
-      countBadge.textContent = `${notes.length} ${notes.length === 1 ? "ornament" : "ornaments"}`;
-
-      notes.forEach((n, i) => {
-        const el = document.createElement("button");
-        el.type = "button";
-        el.className = "ornament";
-        el.style.background = `radial-gradient(circle at 32% 30%, #ffffff99, ${n.color} 55%)`;
-        el.style.left = `${n.x}%`;
-        el.style.top = `${n.y}%`;
-        el.setAttribute("aria-label", `Ornament ${i + 1} from ${n.sender}`);
-        el.onclick = () => {
-          const unlocked = Date.now() >= Date.parse(UNLOCK_ISO);
-          if (unlocked) {
-            openModal(`From ${n.sender}`, n.msg);
-          } else {
-            openModal(`Sealed until Dec 25`, `Hung by ${n.sender}. Come back on Christmas Day to read this note.`);
-          }
-        };
-        tree.appendChild(el);
-      });
-    }
-
-    document.getElementById("noteForm").onsubmit = (e) => {
-      e.preventDefault();
-      const y = 20 + Math.random() * 58;
-      const spread = ((y - 12) / 68) * 32;
-      const x = 50 + (Math.random() * 2 - 1) * spread;
-      const sender = document.getElementById("sender").value.trim() || "Anonymous";
-      const color = document.getElementById("color").value;
-      const msg = document.getElementById("msg").value.trim();
-
-      notes.push({ sender, color, msg, x, y });
-      localStorage.setItem("tree_notes_v2", JSON.stringify(notes));
-      document.getElementById("msg").value = "";
-      render();
-    };
-
-    render();
-
-    // Subtle falling snow
-    const canvas = document.getElementById("snow");
-    const ctx = canvas.getContext("2d");
-    let flakes = [];
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 65 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: 1 + Math.random() * 2.4,
-        s: 0.4 + Math.random() * 1.1,
-        d: Math.random() * 2 * Math.PI
-      }));
-    }
-
-    function drawSnow() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-      flakes.forEach(f => {
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-        f.y += f.s;
-        f.x += Math.sin(f.d) * 0.35;
-        f.d += 0.01;
-        if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
-      });
-      requestAnimationFrame(drawSnow);
-    }
-
-    window.addEventListener("resize", resize);
-    resize();
-    drawSnow();
-  </script>
-</body>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
