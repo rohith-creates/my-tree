@@ -3,49 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rohith's Wish Tree — 3D</title>
+    <title>Rohith's Wish Tree</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="/assets/index-dzYpwQxi.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-D_d0BPYs.css">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-jt-CJG_K.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-FhBpBr8n.css">
   </head>
   <body>
-    <div id="scene"></div>
-    <div class="sky-tint"></div>
+    <!-- Layer 1: Static Cozy Room Background -->
+    <div class="room-bg" aria-hidden="true"></div>
 
-    <header class="hud-top">
+    <!-- Layer 2: Cheap-Phone-Friendly 2D Window Snow -->
+    <canvas id="window-snow" aria-hidden="true"></canvas>
+
+    <!-- Layer 3: Subtle Fireplace Flicker Glow -->
+    <div class="hearth-glow" aria-hidden="true"></div>
+
+    <!-- Layer 4: Transparent Rotatable 3D Tree Canvas -->
+    <div id="tree-stage"></div>
+
+    <!-- Top Glass Bar -->
+    <header class="top-bar glass">
       <div class="brand">
-        <span class="eyebrow">Dec 25 Vault</span>
-        <h1>Rohith&rsquo;s Wish Tree</h1>
+        <span class="dot"></span>
+        <span class="vault-tag">Dec 25 Vault</span>
+        <span class="sep">&bull;</span>
+        <h1>Rohith's Wish Tree</h1>
       </div>
-      <div class="hud-actions">
-        <div class="pill" id="countPill">0 ornaments</div>
-        <button class="pill share-btn" id="shareBtn" type="button">Copy link</button>
+      <div class="actions">
+        <span class="pill" id="ornament-count">0 ornaments</span>
+        <button class="pill btn-copy" id="copy-link-btn" type="button">Copy link</button>
       </div>
     </header>
 
-    <div class="hint" id="hint">Drag to orbit &bull; Scroll to zoom &bull; Click an ornament to inspect</div>
+    <!-- Floating Hint -->
+    <div class="drag-hint" id="drag-hint">Drag tree to spin &bull; Tap an ornament to read</div>
 
-    <form class="dock" id="noteForm">
-      <input id="sender" placeholder="Your name (or blank)" maxlength="32" />
-      <select id="color" aria-label="Ornament color">
-        <option value="#d93848">Crimson</option>
-        <option value="#f3c65f">Gold</option>
-        <option value="#58b9f5">Sky</option>
-        <option value="#c494f7">Lavender</option>
-        <option value="#f08ab0">Rose</option>
-      </select>
-      <input id="msg" placeholder="Write a note for the tree..." maxlength="240" required />
-      <button type="submit" class="hang-btn">Hang</button>
+    <!-- Bottom Glass Composer Dock -->
+    <form class="composer glass" id="note-form">
+      <input
+        id="sender-input"
+        type="text"
+        placeholder="Your name (or blank)"
+        maxlength="24"
+        autocomplete="off"
+      />
+
+      <div class="ornament-picker" role="radiogroup" aria-label="Choose ornament">
+        <button type="button" class="orn-choice active" data-type="bauble" title="Ruby Bauble">&#128308;</button>
+        <button type="button" class="orn-choice" data-type="star" title="Gold Star">&#11088;</button>
+        <button type="button" class="orn-choice" data-type="bell" title="Brass Bell">&#128276;</button>
+        <button type="button" class="orn-choice" data-type="candy" title="Candy Cane">&#127852;</button>
+        <button type="button" class="orn-choice" data-type="gift" title="Wrapped Gift">&#127873;</button>
+      </div>
+
+      <input
+        id="note-input"
+        type="text"
+        placeholder="Write a cozy holiday note..."
+        maxlength="180"
+        required
+      />
+
+      <button class="btn-hang" type="submit">Hang Note</button>
     </form>
 
-    <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
-      <div class="modal">
-        <div class="modal-tag" id="modalTag">Sealed</div>
-        <h2 id="modalTitle">Ornament</h2>
-        <p id="modalBody"></p>
-        <button type="button" id="closeModal">Close</button>
+    <!-- Glass Note Modal -->
+    <div class="modal-backdrop" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card glass">
+        <div class="modal-icon" id="modal-icon"></div>
+        <h2 id="modal-title">Sealed until Dec 25</h2>
+        <p id="modal-body"></p>
+        <button type="button" class="btn-close" id="close-modal">Close</button>
       </div>
     </div>
 

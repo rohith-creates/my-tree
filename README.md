@@ -1,14 +1,17 @@
-# Rohith's Wish Tree (3D)
+# Rohith's Wish Tree (Hybrid v3 — Static Room + Rotatable 3D Tree)
 
-Interactive 3D wish tree built with **Vite + Three.js**.
+This version pairs a **static cozy cabin room background** (`public/room-bg.jpg`) with a **lightweight, rotatable Three.js 3D tree** (built with fluffy alpha-tested pine branch cards instead of rigid triangles) so it runs smoothly even on cheaper phones.
 
-## Run locally
-```bash
-npm install
-npm run dev
-```
-
-## Deploy to Vercel
-Vercel auto-detects Vite:
-- **Build Command:** `npm run build`
-- **Output Directory:** `dist`
+## Setup
+1. Save the generated cozy room image as `public/room-bg.jpg` (replace/add it inside the `public/` folder).
+2. Run:
+   ```bash
+   npm install
+   npm run build
+   ```
+3. Push to GitHub to auto-deploy on Vercel:
+   ```bash
+   git add .
+   git commit -m "Hybrid static room + rotatable 3D pine tree"
+   git push
+   ```
